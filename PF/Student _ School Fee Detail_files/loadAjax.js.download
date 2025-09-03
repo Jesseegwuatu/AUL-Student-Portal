@@ -1,0 +1,272 @@
+// JavaScript Document
+
+// JavaScript Document
+
+$(document).ready(function()
+{
+    
+    // codes works on all bootstrap modal windows in application
+    $('.modal').on('hidden.bs.modal', function(e)
+    { 
+        $(this).removeData();
+    }) ;
+
+});
+
+function openModal() {
+        document.getElementById('myModalV').style.display = 'block';
+        document.getElementById('fade').style.display = 'block';
+}
+function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+    document.getElementById('fade').style.display = 'none';
+}
+
+/*
+	@param 	formData: 	The data of the form elements
+			toUrl: 		The action url for form submission
+			loader: 	The loading image div id
+			returnUrl: 	The Url to load after successful action
+			reload: 	String('true' or 'false') to set whether or not the returnUrl will loader			automatically
+ */
+function modalSaveActionWithFileUpload(formData,toUrl,loader,returnUrl, reload){
+	$.ajax({
+      type: "POST",
+      url: toUrl,
+      data: formData,
+      contentType: false,
+	  cache: false,
+	  processData:false,
+      beforeSend: function() {
+        $(loader).html('<i class="fa fa-spinner fa-spin" style="font-size:30pt;color:#f00;"></i>');
+         
+      },
+      success: function(data){
+        if( data == 'success') {
+
+        	if(reload == 'true'){
+        		$(".modal").modal('hide');
+        		loadAjax(returnUrl,'#main_div','#main_div');
+        	}else{
+        		$(loader).fadeIn(400).html('<h3><div class="label label-success">Action Successfully. <a href="'+returnUrl+'">Click here to continue.</a></div><h3>');
+        	}
+            
+            
+           
+       } else {
+            $(loader).fadeIn(400).html('<h4><div class="alert alert-danger">An Error Occurred. Please try again.</div></h4>');
+           
+        }      
+          
+            
+      
+        
+        
+      }
+      
+    });
+}
+ /*
+	@param 	formData: 	The data of the form elements
+			toUrl: 		The action url for form submission
+			loader: 	The loading image div id
+			returnUrl: 	The Url to load after successful action
+			reload: 	String('true' or 'false') to set whether or not the returnUrl will loader			automatically
+ */
+function modalSaveAction(formData,toUrl,loader,returnUrl, reload){
+	$.ajax({
+      type: "POST",
+      url: toUrl,
+      data: formData,
+      
+      beforeSend: function() {
+        $(loader).html('<i class="fa fa-spinner fa-spin" style="font-size:30pt;color:#f00;"></i>');
+         
+      },
+      success: function(data){
+        if( data == 'success') {
+
+        	if(reload == 'true'){
+        		$(".modal").modal('hide');
+        		loadAjax(returnUrl,'#main_div','#main_div');
+        	}else{
+        		$(loader).fadeIn(400).html('<h3><div class="label label-success">Action Successfully. <a href="'+returnUrl+'">Click here to continue.</a></div><h3>');
+        	}
+            
+            
+           
+       } else {
+            $(loader).fadeIn(400).html('<h4><div class="alert alert-danger">An Error Occurred. Please try again.</div></h4>');
+           
+        }      
+          
+            
+      
+        
+        
+      }
+      
+    });
+}
+
+function triggerModal(toUrl){
+
+	
+	$.ajax({
+		global: false,
+        type: "GET",
+        url: toUrl,
+		context: document.body,
+        beforeSend: function (responseText) {
+            $('.load_modal').show();
+			
+        },
+        
+		success: function(responseText) {
+			$('.load_modal').hide();
+			$('.modal-body').html(responseText);
+			$(".modal-trigger").modal('show');
+
+			$(".selectpicker").selectpicker('refresh');
+
+			CKEDITOR.replace( 'content' );
+			
+		}
+	});
+	
+	
+}
+
+function subPageNav(toUrl,title){
+
+	
+	$.ajax({
+		global: false,
+        type: "GET",
+        url: toUrl,
+		context: document.body,
+        beforeSend: function (responseText) {
+            $('.load_modal').show();
+			
+        },
+        
+		success: function(responseText) {
+			$('.load_modal').hide();
+			$('.modal-body').html(responseText);
+			$('.modal-title').html(title);
+			$(".modal-navbar").modal('show');
+			
+
+
+		}
+	});
+	
+	
+}
+function subPageOthers(toUrl,title){
+
+	
+	$.ajax({
+		global: false,
+        type: "GET",
+        url: toUrl,
+		context: document.body,
+        beforeSend: function (responseText) {
+            $('.load_modal').show();
+			
+        },
+        
+		success: function(responseText) {
+			$('.load_modal').hide();
+			$('.modal-body').html(responseText);
+			$('.modal-title').html(title);
+			$(".modal-others").modal('show');
+			
+
+		}
+	});
+	
+	
+}
+
+
+
+
+//function to load Ajax Pages
+function loadAjax(toUrl,divId,flashId) {
+	
+	$('.compose').fadeOut('slow');
+	
+	if(flashId == '' || flashId== '#main_div'){
+		var flashId = '.load_modal';
+	}
+	$.ajax({
+		global: false,
+        type: "GET",
+        url: toUrl,
+		context: document.body,
+        beforeSend: function (responseText) {
+            $(flashId).show();
+            
+        },
+        
+		success: function(responseText) {
+			$(flashId).hide();
+			$(divId).show();
+
+
+			if( responseText != 'false') {
+              	$(divId).html(responseText);
+
+             	//this enables script tags in the loaded page
+				$(divId).find("script").each(function(i) {
+					
+				});
+
+				
+				window.history.replaceState(responseText,"", toUrl);
+			
+				
+             $('.selectpicker').selectpicker('refresh');
+             
+            }else {
+                $(divId).html('<h3><div align="center" class="col-sm-12 label label-danger" >Error 404!!! Page Not Found</div></h3> ');
+            }  
+			
+			
+		}
+	});
+}
+
+function changeGalleryPic(toUrl, gallery_id, liId2, reloadDiv){
+     $(".gallery_loader").show();
+     $(".gallery_loader").fadeIn(400).html
+                ('<i class="fa fa-spinner fa-spin" style="font-size:18pt;color:#606"></i>');
+							 
+     var dataString = 'id='+ gallery_id;
+     $.ajax({
+           type: "GET",
+           url: toUrl,
+           data: dataString,
+           cache: false,
+           success: function(response){
+                 $(".gallery_loader").hide();
+                 $(reloadDiv).hide();
+                 $(".link2 a").removeClass("In-active current") ;
+                 $(liId2+" a").addClass( "In-active current" );
+                 $("#eventGallery").html(response);
+           }
+      });
+}
+function changeLinkColor(link){
+	if(currentLink!=null){
+		currentLink.style.backgroundColor = link.style.backgroundColor; //You may put any color you want
+		currentLink.style.color = link.style.color; //You may put any color you want
+	}
+	link.style.backgroundColor = '#606';//anchor primary color
+	link.style.color = 'white';
+	currentLink = link;
+}
+
+
+
